@@ -126,6 +126,12 @@ public class DeviceSearchRequest implements Serializable {
     private String androidVersion;
 
     /**
+     * <p>A filter for Build Description.</p>
+     */
+    @ApiModelProperty("A filter for buildDescription")
+    private String buildDescription;
+
+    /**
      * <p>A filter for launcher version.</p>
      */
     @ApiModelProperty("A filter for launcher version")

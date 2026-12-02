@@ -213,6 +213,7 @@ public interface DeviceInfoMapper {
             "    devices.infojson ->> 'phone' AS phoneNumberActual, " +
             "    devices.infojson ->> 'model' AS model, " +
             "    devices.infojson ->> 'androidVersion' AS osVersion, " +
+            "    devices.infojson ->> 'buildDescription' AS buildDescription, " +
             "    devices.infojson ->> 'batteryLevel' AS batteryLevel," +
             "    devices.infojson ->> 'mdmMode' AS mdmMode," +
             "    devices.infojson ->> 'kioskMode' AS kioskMode," +

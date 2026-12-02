@@ -281,6 +281,15 @@
                            class='form-control'>
                 </div>
 
+                <div class="design-field">
+                    <label class="design-field-label" localized>form.settings.common.build.description</label>
+                    <input type='text'
+                           ng-enter='initSearch()'
+                           ng-model='additionalParams.buildDescription'
+                           localized-placeholder='form.settings.common.build.description'
+                           class='form-control'>
+                </div>
+
                 <div class="design-field devices-advanced-toggle-field">
                     <label class="design-field-label" for="addParamsImeiChanged" localized>form.devices.selection.imei.changed</label>
                     <span class="modern-toggle">
@@ -529,8 +538,12 @@
                 <td ng-if="settings.columnDisplayedAndroidVersion" class="devices-col-secondary devices-col-android-version" data-label="{{'table.heading.device.android.version' | localize}}">
                     <span ng-class="{'devices-cell-empty': !getAndroidVersion(device)}">{{getAndroidVersion(device) || '—'}}</span>
                 </td>
+                <!-- Firmware Build Description -->
+                <td ng-if="settings.columnDisplayedBuildDescription" class="devices-col-secondary devices-col-build-description" data-label="{{'table.heading.device.build.description' | localize}}">
+                    <span ng-class="{'devices-cell-empty': !getBuildDescription(device)}">{{getBuildDescription(device) || '—'}}</span>
+                </td>
                 <td ng-if='settings.columnDisplayedEnrollmentDate' class="devices-col-secondary devices-col-enrollment-date" data-label="{{'table.heading.device.enrollment.date' | localize}}">
-                    <span ng-if="device.enrollTime > 0">{{device.enrollTime|date:dateFormat}}</span>
+                    <span ng-if="device.enrollTime > 0">{{device.enrollTime|date:dateFormat}}
                     <span ng-if="device.enrollTime <= 0 || !device.enrollTime" class="devices-cell-empty" localized>devices.date.never</span>
                 </td>
                 <td ng-if="settings.columnDisplayedSerial" class="devices-col-secondary devices-col-serial" data-label="{{'table.heading.device.serial' | localize}}">

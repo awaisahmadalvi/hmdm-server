@@ -120,6 +120,11 @@ public class DeviceInfoView implements Serializable {
         return deviceInfo.getAndroidVersion();
     }
 
+    @ApiModelProperty("Firmware Build Description of the device")
+    public String getBuildDescription() {
+        return deviceInfo.getBuildDescription();
+    }
+
     @ApiModelProperty("Serial number of the device")
     public String getSerial() {
         return deviceInfo.getSerial();

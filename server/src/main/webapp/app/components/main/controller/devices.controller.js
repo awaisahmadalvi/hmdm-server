@@ -197,6 +197,7 @@ angular.module('headwind-kiosk')
                 launcherVersion: '',
                 installationStatus: null,
                 androidVersion: '',
+                buildDescription: '',
                 onlineOrOffline: null,
                 onlineTimeSelect: null,
                 onlineTimeEnter: '15',
@@ -287,6 +288,7 @@ angular.module('headwind-kiosk')
             launcherVersion: '',
             installationStatus: '',
             androidVersion: '',
+            buildDescription: '',
             onlineOrOffline: null,
             onlineTimeSelect: null,
             onlineTimeEnter: '15',
@@ -329,6 +331,7 @@ angular.module('headwind-kiosk')
             if (p.installationStatus && p.installationStatus !== 'ALL' && p.installationStatus.length > 0) count++;
             if (p.launcherVersion && p.launcherVersion.trim().length > 0) count++;
             if (p.androidVersion && p.androidVersion.trim().length > 0) count++;
+            if (p.buildDescription && p.buildDescription.trim().length > 0) count++;
             if (p.onlineOrOffline) count++;
             if (p.mdmMode !== null && p.mdmMode !== '' && p.mdmMode !== undefined) count++;
             if (p.kioskMode !== null && p.kioskMode !== '' && p.kioskMode !== undefined) count++;
@@ -394,6 +397,9 @@ angular.module('headwind-kiosk')
                 if (p.androidVersion && p.androidVersion.trim().length > 0) {
                     chips.push({ key: 'androidVersion', label: localization.localize('form.settings.common.android.version') + ': ' + p.androidVersion });
                 }
+                if (p.buildDescription && p.buildDescription.trim().length > 0) {
+                    chips.push({ key: 'buildDescription', label: localization.localize('form.settings.common.build.description') + ': ' + p.buildDescription });
+                }
                 if (p.imeiChanged) {
                     chips.push({ key: 'imeiChanged', label: localization.localize('form.devices.selection.imei.changed') });
                 }
@@ -413,6 +419,7 @@ angular.module('headwind-kiosk')
                 case 'kioskMode': $scope.additionalParams.kioskMode = null; break;
                 case 'launcherVersion': $scope.additionalParams.launcherVersion = ''; break;
                 case 'androidVersion': $scope.additionalParams.androidVersion = ''; break;
+                case 'buildDescription': $scope.additionalParams.buildDescription = ''; break;
                 case 'imeiChanged': $scope.additionalParams.imeiChanged = false; break;
             }
             refreshFilterChips();
@@ -756,6 +763,9 @@ angular.module('headwind-kiosk')
                 if ($scope.additionalParams.androidVersion && $scope.additionalParams.androidVersion.trim().length > 0) {
                     request["androidVersion"] = $scope.additionalParams.androidVersion;
                 }
+                if ($scope.additionalParams.buildDescription && $scope.additionalParams.buildDescription.trim().length > 0) {
+                    request["buildDescription"] = $scope.additionalParams.buildDescription;
+                }
                 if ($scope.additionalParams.mdmMode !== null && $scope.additionalParams.mdmMode !== '') {
                     request["mdmMode"] = $scope.additionalParams.mdmMode === '1' ? true : false;
                 }
@@ -916,6 +926,7 @@ angular.module('headwind-kiosk')
             {key: 'MdmMode', visible: function () { return $scope.settings.columnDisplayedMdmMode; }},
             {key: 'KioskMode', visible: function () { return $scope.settings.columnDisplayedKioskMode; }},
             {key: 'AndroidVersion', visible: function () { return $scope.settings.columnDisplayedAndroidVersion; }},
+            {key: 'BuildDescription', visible: function () { return $scope.settings.columnDisplayedBuildDescription; }},
             {key: 'EnrollmentDate', visible: function () { return $scope.settings.columnDisplayedEnrollmentDate; }},
             {key: 'Serial', visible: function () { return $scope.settings.columnDisplayedSerial; }},
             {key: 'Mac', visible: function () { return $scope.settings.columnDisplayedSerial; }},
@@ -982,6 +993,7 @@ angular.module('headwind-kiosk')
             {key: 'mdm-mode', icon: 'shield', labelKey: 'table.heading.device.mdm.mode', sortKey: 'MDM_MODE', visible: function () { return $scope.settings.columnDisplayedMdmMode; }},
             {key: 'kiosk-mode', icon: 'lock-keyhole', labelKey: 'table.heading.device.kiosk.mode', sortKey: 'KIOSK_MODE', visible: function () { return $scope.settings.columnDisplayedKioskMode; }},
             {key: 'android-version', icon: 'cpu', labelKey: 'table.heading.device.android.version', sortKey: 'ANDROID_VERSION', visible: function () { return $scope.settings.columnDisplayedAndroidVersion; }},
+            {key: 'build-description', icon: 'hammer', labelKey: 'table.heading.device.build.description', sortKey: 'BUILD_DESCRIPTION', visible: function () { return $scope.settings.columnDisplayedBuildDescription; }},
             {key: 'enrollment-date', icon: 'calendar-plus', labelKey: 'table.heading.device.enrollment.date', sortKey: 'ENROLLMENT_DATE', visible: function () { return $scope.settings.columnDisplayedEnrollmentDate; }},
             {key: 'serial', icon: 'hash', labelKey: 'table.heading.device.serial', sortKey: 'SERIAL', visible: function () { return $scope.settings.columnDisplayedSerial; }},
             {key: 'mac', icon: 'network', labelKey: 'table.heading.device.mac', sortKey: 'MAC', visible: function () { return $scope.settings.columnDisplayedSerial; }},
@@ -1049,6 +1061,7 @@ angular.module('headwind-kiosk')
             'mdm-mode': 72,
             'kiosk-mode': 72,
             'android-version': 110,
+            'build-description': 110,
             'enrollment-date': 130,
             'custom1': 140,
             'custom2': 140,
@@ -1708,6 +1721,15 @@ angular.module('headwind-kiosk')
             var info = $scope.getDeviceInfo(device);
             if (info) {
                 return info.androidVersion;
+            }
+
+            return null;
+        };
+        
+        $scope.getBuildDescription = function (device) {
+            var info = $scope.getDeviceInfo(device);
+            if (info) {
+                return info.buildDescription;
             }
 
             return null;

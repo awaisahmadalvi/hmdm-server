@@ -183,6 +183,8 @@ public class DeviceReportService {
         columns.put("KioskMode", new ReportColumn("Kiosk Mode", device -> yesNo(device.getKioskMode())));
         columns.put("AndroidVersion", new ReportColumn("Android Version",
                 device -> nullToEmpty(device.getAndroidVersion())));
+        columns.put("BuildDescription", new ReportColumn("Build Description",
+                device -> nullToEmpty(device.getBuildDescription())));
         columns.put("EnrollmentDate", new ReportColumn("Enrollment Date",
                 device -> formatMillis(device.getEnrollTime())));
         columns.put("Serial", new ReportColumn("Serial", device -> nullToEmpty(device.getSerial())));

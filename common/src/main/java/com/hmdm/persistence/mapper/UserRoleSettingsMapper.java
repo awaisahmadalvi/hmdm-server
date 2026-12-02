@@ -59,6 +59,7 @@ public interface UserRoleSettingsMapper {
                     "columnDisplayedMdmMode," +
                     "columnDisplayedKioskMode," +
                     "columnDisplayedAndroidVersion," +
+                    "columnDisplayedBuildDescription," +
                     "columnDisplayedEnrollmentDate," +
                     "columnDisplayedSerial," +
                     "columnDisplayedPublicIp," +
@@ -87,6 +88,7 @@ public interface UserRoleSettingsMapper {
                     "#{columnDisplayedMdmMode}," +
                     "#{columnDisplayedKioskMode}," +
                     "#{columnDisplayedAndroidVersion}," +
+                    "#{columnDisplayedBuildDescription}," +
                     "#{columnDisplayedEnrollmentDate}," +
                     "#{columnDisplayedSerial}," +
                     "#{columnDisplayedPublicIp}," +
@@ -117,6 +119,7 @@ public interface UserRoleSettingsMapper {
                     "columnDisplayedMdmMode = EXCLUDED.columnDisplayedMdmMode, " +
                     "columnDisplayedKioskMode = EXCLUDED.columnDisplayedKioskMode, " +
                     "columnDisplayedAndroidVersion = EXCLUDED.columnDisplayedAndroidVersion, " +
+                    "columnDisplayedBuildDescription = EXCLUDED.columnDisplayedBuildDescription, " +
                     "columnDisplayedEnrollmentDate = EXCLUDED.columnDisplayedEnrollmentDate, " +
                     "columnDisplayedSerial = EXCLUDED.columnDisplayedSerial, " +
                     "columnDisplayedPublicIp = EXCLUDED.columnDisplayedPublicIp, " +

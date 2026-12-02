@@ -4,7 +4,7 @@
         {
             "label": "Maven: Build & Deploy to Tomcat",
             "type": "shell",
-            "command": "mvn clean package && sudo cp server/target/*.war /var/lib/tomcat9/webapps/",
+            "command": "mvn clean package && sudo systemctl stop tomcat9.service && sudo cp server/target/launcher.war /var/lib/tomcat9/webapps/ROOT.war && sudo systemctl start tomcat9.service",
             "group": {
                 "kind": "build",
                 "isDefault": true

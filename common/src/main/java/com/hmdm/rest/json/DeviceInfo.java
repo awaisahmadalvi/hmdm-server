@@ -69,6 +69,9 @@ public class DeviceInfo implements Serializable {
     @ApiModelProperty(value = "Android OS version")
     private String androidVersion;
 
+    @ApiModelProperty(value = "Firmware Build description")
+    private String buildDescription;
+
     @ApiModelProperty(value = "A flag indicating if MDM mode is ON or not")
     private Boolean mdmMode;
 
@@ -196,6 +199,14 @@ public class DeviceInfo implements Serializable {
 
     public void setAndroidVersion(String androidVersion) {
         this.androidVersion = androidVersion;
+    }
+
+    public String getBuildDescription() {
+        return buildDescription;
+    }
+
+    public void setBuildDescription(String buildDescription) {
+        this.buildDescription = buildDescription;
     }
 
     public Boolean getMdmMode() {
@@ -363,6 +374,7 @@ public class DeviceInfo implements Serializable {
                 ", batteryLevel=" + batteryLevel +
                 ", batteryCharging='" + batteryCharging + '\'' +
                 ", androidVersion='" + androidVersion + '\'' +
+                ", buildDescription='" + buildDescription + '\'' +
                 ", mdmMode='" + mdmMode + '\'' +
                 ", kioskMode='" + kioskMode + '\'' +
                 ", location='" + location + '\'' +

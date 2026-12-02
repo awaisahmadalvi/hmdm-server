@@ -80,6 +80,8 @@ public class UserRoleSettings implements CustomerData, Serializable {
     private Boolean columnDisplayedKioskMode;
     @ApiModelProperty("A flag indicating if Android version column to be displayed in MDM web application")
     private Boolean columnDisplayedAndroidVersion;
+    @ApiModelProperty("A flag indicating if Build Description column to be displayed in MDM web application")
+    private Boolean columnDisplayedBuildDescription;
     @ApiModelProperty("A flag indicating if enrollment date column to be displayed in MDM web application")
     private Boolean columnDisplayedEnrollmentDate;
     @ApiModelProperty("A flag indicating if serial number column to be displayed in MDM web application")
@@ -261,6 +263,14 @@ public class UserRoleSettings implements CustomerData, Serializable {
         this.columnDisplayedAndroidVersion = columnDisplayedAndroidVersion;
     }
 
+    public Boolean getColumnDisplayedBuildDescription() {
+        return columnDisplayedBuildDescription;
+    }
+
+    public void setColumnDisplayedBuildDescription(Boolean columnDisplayedBuildDescription) {
+        this.columnDisplayedBuildDescription = columnDisplayedBuildDescription;
+    }
+
     public Boolean getColumnDisplayedEnrollmentDate() {
         return columnDisplayedEnrollmentDate;
     }
@@ -350,6 +360,7 @@ public class UserRoleSettings implements CustomerData, Serializable {
                 ", columnDisplayedMdmMode=" + columnDisplayedMdmMode +
                 ", columnDisplayedKioskMode=" + columnDisplayedKioskMode +
                 ", columnDisplayedAndroidVersion=" + columnDisplayedAndroidVersion +
+                ", columnDisplayedBuildDescription=" + columnDisplayedBuildDescription +
                 ", columnDisplayedEnrollmentDate=" + columnDisplayedEnrollmentDate +
                 ", columnDisplayedSerial=" + columnDisplayedSerial +
                 ", columnDisplayedPublicIp=" + columnDisplayedPublicIp +

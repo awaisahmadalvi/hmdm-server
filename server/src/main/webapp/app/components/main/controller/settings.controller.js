@@ -46,6 +46,7 @@ angular.module('headwind-kiosk')
             {key: 'columnDisplayedKioskMode', labelKey: 'form.settings.common.kiosk.mode', group: 'launcher'},
             {key: 'columnDisplayedDefaultLauncher', labelKey: 'form.settings.common.default.launcher', group: 'launcher'},
             {key: 'columnDisplayedAndroidVersion', labelKey: 'form.settings.common.android.version', group: 'hardware'},
+            {key: 'columnDisplayedBuildDescription', labelKey: 'form.settings.common.build.description', group: 'hardware'},
             {key: 'columnDisplayedEnrollmentDate', labelKey: 'form.settings.common.enrollment.date', group: 'status'},
             {key: 'columnDisplayedSerial', labelKey: 'form.settings.common.serial', group: 'hardware'},
             {key: 'columnDisplayedPublicIp', labelKey: 'form.settings.common.publicip', group: 'status'},

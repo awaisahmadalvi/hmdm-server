@@ -2673,4 +2673,14 @@
         </rollback>
     </changeSet>
 
+    <changeSet id="22.11.26-23:53" author="awaisahmadalvi" context="common">
+        <comment>Column,new: userRoleSettings#columnDisplayedBuildDescription (visible by default for the Admin role)</comment>
+        <sql>
+            ALTER TABLE userRoleSettings ADD COLUMN IF NOT EXISTS columnDisplayedBuildDescription BOOLEAN;
+            UPDATE userRoleSettings SET columnDisplayedBuildDescription = TRUE WHERE roleId = 2;
+        </sql>
+        <rollback>
+            ALTER TABLE userRoleSettings DROP COLUMN columnDisplayedBuildDescription;
+        </rollback>
+    </changeSet>
 </databaseChangeLog>

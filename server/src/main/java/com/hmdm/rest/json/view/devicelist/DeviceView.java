@@ -164,6 +164,11 @@ public class DeviceView {
     public String getAndroidVersion() {
         return device.getAndroidVersion();
     }
+    
+    @ApiModelProperty("Device Build Description")
+    public String getBuildDescription() {
+        return device.getBuildDescription();
+    }
 
     @ApiModelProperty("Date and time of the device enrollment")
     public Long getEnrollTime() {
@@ -174,6 +179,7 @@ public class DeviceView {
     public String getSerial() {
         return device.getSerial();
     }
+    
     @ApiModelProperty("Device MAC number")
     public String getMac() {
         return device.getMac();

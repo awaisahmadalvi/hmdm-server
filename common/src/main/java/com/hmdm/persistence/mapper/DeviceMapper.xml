@@ -54,6 +54,7 @@
         <result property="mdmMode" column="mdmMode"/>
         <result property="kioskMode" column="kioskMode"/>
         <result property="androidVersion" column="androidVersion"/>
+        <result property="buildDescription" column="buildDescription"/>
         <result property="enrollTime" column="enrollTime"/>
         <result property="serial" column="serial"/>
         <result property="mac" column="mac"/>
@@ -127,6 +128,7 @@
                 WHEN 'MDM_MODE' = #{sortBy} THEN COALESCE(devices.infojson -&gt;&gt; 'mdmMode', '')::VARCHAR(100)
                 WHEN 'KIOSK_MODE' = #{sortBy} THEN COALESCE(devices.infojson -&gt;&gt; 'kioskMode', '')::VARCHAR(100)
                 WHEN 'ANDROID_VERSION' = #{sortBy} THEN COALESCE(devices.infojson -&gt;&gt; 'androidVersion', '')::VARCHAR(100)
+                WHEN 'BUILD_DESCRIPTION' = #{sortBy} THEN COALESCE(devices.infojson -&gt;&gt; 'buildDescription', '')::VARCHAR(100)
                 WHEN 'ENROLLMENT_DATE' = #{sortBy} THEN devices.enrollTime::VARCHAR(100)
                 WHEN 'SERIAL' = #{sortBy} THEN COALESCE(devices.infojson -&gt;&gt; 'serial', '')::VARCHAR(100)
                 WHEN 'PUBLICIP' = #{sortBy} THEN COALESCE(devices.publicIp, '')::VARCHAR(100)
@@ -230,6 +232,11 @@
             devices.infojson -&gt;&gt; 'androidVersion' = #{androidVersion}
             )
         </if>
+        <if test="buildDescription != null">
+            AND (
+            devices.infojson -&gt;&gt; 'buildDescription' = #{buildDescription}
+            )
+        </if>
         <if test="launcherVersion != null">
             AND (
             mdm_device_launcher_version(applications.pkg, devices.info) = #{launcherVersion}
@@ -254,6 +261,7 @@
                (devices.infojson ->> 'mdmMode')::BOOLEAN AS mdmMode,
                (devices.infojson ->> 'kioskMode')::BOOLEAN AS kioskMode,
                devices.infojson ->> 'androidVersion' AS androidVersion,
+               devices.infojson ->> 'buildDescription' AS buildDescription,
                 devices.infojson ->> 'serial' AS serial,
                 devices.infojson ->> 'mac' AS mac,
                devices.custom1, devices.custom2, devices.custom3, devices.oldNumber, devices.fastSearch,
@@ -374,6 +382,11 @@
         <if test="androidVersion != null">
             AND (
             devices.infojson -&gt;&gt; 'androidVersion' = #{androidVersion}
+            )
+        </if>
+        <if test="buildDescription != null">
+            AND (
+            devices.infojson -&gt;&gt; 'buildDescription' = #{buildDescription}
             )
         </if>
         <if test="launcherVersion != null">

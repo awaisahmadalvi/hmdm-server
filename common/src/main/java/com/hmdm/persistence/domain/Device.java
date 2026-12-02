@@ -107,6 +107,8 @@ public class Device implements CustomerData, Serializable {
     @ApiModelProperty(hidden = true)
     private String androidVersion;
     @ApiModelProperty(hidden = true)
+    private String buildDescription;
+    @ApiModelProperty(hidden = true)
     private Long enrollTime;
     @ApiModelProperty(hidden = true)
     private String serial;
@@ -360,6 +362,14 @@ public class Device implements CustomerData, Serializable {
         this.androidVersion = androidVersion;
     }
 
+    public String getBuildDescription() {
+        return buildDescription;
+    }
+
+    public void setBuildDescription(String buildDescription) {
+        this.buildDescription = buildDescription;
+    }
+
     public Long getEnrollTime() {
         return enrollTime;
     }
@@ -433,6 +443,7 @@ public class Device implements CustomerData, Serializable {
                 ", mdmMode='" + mdmMode + '\'' +
                 ", kioskMode='" + kioskMode + '\'' +
                 ", androidVersion='" + androidVersion + '\'' +
+                ", buildDescription='" + buildDescription + '\'' +
                 ", enrollTime='" + enrollTime + '\'' +
                 ", serial='" + serial + '\'' +
                 ", mac='" + mac + '\'' +
