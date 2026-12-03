@@ -23,8 +23,9 @@
             </div>
             <div class="logs-results-count">{{filteredConfigurations().length}} {{'form.configurations.count.suffix' | localize}}</div>
         </div>
+        <div class="config-cards-toolbar" ng-if="!loading && configurations.length > 0">
         <!-- Environment filter (display only) -->
-        <div class="apps-filter-pills config-env-filters" ng-if="!loading && configurations.length > 0">
+        <div class="apps-filter-pills config-env-filters">
             <button type="button" class="apps-filter-pill" ng-repeat="f in envFilterOptions"
                     ng-class="['config-env-filter-' + f.toLowerCase(), {active: envFilter.value === f}]"
                     ng-click="setEnvFilter(f)">
@@ -32,6 +33,17 @@
                       ng-class="'config-env-dot-' + configEnvironment.key(f)" aria-hidden="true"></span>
                 {{envFilterLabel(f)}} <span class="config-env-filter-count">{{envFilterCount(f)}}</span>
             </button>
+        </div>
+        <!-- Card order (display only): by name (server order) or by number of devices -->
+        <div class="config-cards-sort">
+            <span class="config-cards-sort-label" localized>config.sort.label</span>
+            <div class="modern-segmented">
+                <button type="button" class="modern-segmented-option" ng-class="{active: cardSort.value === 'name'}"
+                        ng-click="setCardSort('name')" localized>config.sort.name</button>
+                <button type="button" class="modern-segmented-option" ng-class="{active: cardSort.value === 'devices'}"
+                        ng-click="setCardSort('devices')" localized>config.sort.devices</button>
+            </div>
+        </div>
         </div>
     </div>
 
@@ -56,6 +68,19 @@
                 <span class="config-card-name">{{configuration.name}}</span>
                 <span class="device-details-badge users-role-neutral" ng-if="configuration.id === 1" localized>form.configurations.badge.default</span>
                 <span class="device-details-badge users-role-blue" ng-if="configuration.kioskMode" localized>form.configurations.mode.kiosk</span>
+                <!-- Devices using this configuration (display only): opens the Devices page filtered by it -->
+                <button type="button" class="config-devices-pill" ng-click="$event.stopPropagation(); showConfigurationDevices(configuration)"
+                        ng-class="{'config-devices-pill-loading': !deviceCounts, 'config-devices-pill-empty': deviceCounts && !deviceTotal(configuration)}"
+                        title="{{'config.devices.tooltip' | localize}}" aria-label="{{deviceCountText(configuration)}} - {{'config.devices.tooltip' | localize}}">
+                    <app-lucide-icon name="smartphone" size="14"></app-lucide-icon>
+                    <span class="config-devices-skeleton" ng-if="!deviceCounts" aria-hidden="true"></span>
+                    <span ng-if="deviceCounts">{{deviceCountText(configuration)}}</span>
+                    <span class="config-devices-online" ng-if="deviceCounts && deviceTotal(configuration) > 0">
+                        <span class="config-devices-sep" aria-hidden="true">&middot;</span>
+                        <span class="config-devices-online-dot" ng-class="{'config-devices-online-dot-off': !deviceOnline(configuration)}" aria-hidden="true"></span>
+                        {{deviceOnlineText(configuration)}}
+                    </span>
+                </button>
             </div>
 
             <div class="config-card-desc" ng-class="{'config-card-desc-muted': !configuration.description}"

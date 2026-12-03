@@ -6170,6 +6170,50 @@
   color: var(--color-text-secondary);
 }
 
+/* Time-limited settings PIN (Common Settings, under the permanent PIN) */
+.config-temp-pin-active,
+.config-temp-pin-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.config-temp-pin-value {
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--color-text-primary);
+  margin-right: 4px;
+  word-break: break-all;
+}
+
+.config-temp-pin-active .btn,
+.config-temp-pin-form .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.config-temp-pin-revoke {
+  color: var(--color-danger);
+}
+
+.config-temp-pin-input {
+  flex: 1 1 160px;
+  min-width: 0;
+}
+
+.config-temp-pin-duration {
+  flex: 0 1 140px;
+  min-width: 0;
+}
+
+.config-temp-pin-error {
+  color: var(--color-danger);
+}
+
 .config-range-row {
   display: flex;
   align-items: center;
@@ -9295,5 +9339,131 @@
 @media (max-width: 600px) {
   .app-ss-option {
     padding: 11px 10px; /* bigger touch targets */
+  }
+}
+
+/* =========================================================
+   Configurations page: devices per configuration (display only) - the
+   pill in each card header (count, online count, opens the Devices page
+   filtered by the configuration) and the card order control next to the
+   environment filter. Counts come from one request
+   (configurationService.getDeviceCounts); the pill shows a skeleton
+   until it arrives. Reuses .apps-filter-pill(s), .modern-segmented.
+   ========================================================= */
+
+.config-cards-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  margin-top: 12px;
+}
+
+.config-cards-toolbar .config-env-filters {
+  margin-top: 0;
+}
+
+.config-cards-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.config-cards-sort-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-text-tertiary);
+}
+
+.config-cards-sort .modern-segmented-option {
+  padding: 5px 12px;
+  font-size: 12px;
+}
+
+/* The title wraps instead of pushing the pill out of the card */
+.configurations-page .config-card-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.config-devices-pill {
+  flex: 0 0 auto;
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border: none;
+  border-radius: 999px;
+  background: var(--color-accent-soft);
+  color: var(--brand-dark);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.config-devices-pill:hover,
+.config-devices-pill:focus-visible {
+  text-decoration: underline;
+}
+
+.config-devices-pill:focus-visible {
+  outline: 2px solid var(--brand-dark);
+  outline-offset: 2px;
+}
+
+.config-devices-pill-empty {
+  background: var(--color-surface-muted);
+  color: var(--color-text-tertiary);
+}
+
+.config-devices-pill-loading {
+  cursor: default;
+}
+
+.config-devices-skeleton {
+  display: inline-block;
+  width: 72px;
+  height: 10px;
+  border-radius: 5px;
+  background: linear-gradient(90deg, var(--color-surface-muted) 25%, var(--color-surface-hover) 50%, var(--color-surface-muted) 75%);
+  background-size: 200% 100%;
+  animation: device-details-shimmer 1.2s linear infinite;
+}
+
+.config-devices-online {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.config-devices-sep {
+  opacity: 0.6;
+}
+
+.config-devices-online-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-success);
+}
+
+.config-devices-online-dot-off {
+  background: var(--color-text-tertiary);
+}
+
+/* Desktop: title, badges and pill stay on one row (the title wraps) */
+@media (min-width: 601px) {
+  .configurations-page .config-card-header {
+    flex-wrap: nowrap;
+    align-items: flex-start;
+  }
+
+  .configurations-page .config-card-header .device-details-badge {
+    flex: 0 0 auto;
+    margin-top: 2px;
   }
 }

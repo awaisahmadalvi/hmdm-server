@@ -165,6 +165,13 @@ public class Configuration implements CustomerData, Serializable {
     // PUT /private/configurations/{id}/main-active-app.
     @ApiModelProperty("Main app used for reporting only (application ID), or null")
     private Integer mainActiveAppId;
+    // Time-limited settings PIN, accepted on devices alongside the permanent password until
+    // tempPasswordExpires (epoch ms). Not written by updateConfiguration() and not copied by newCopy():
+    // changed only through PUT / DELETE /private/configurations/{id}/temp-password.
+    @ApiModelProperty("Temporary administrator password (PIN), or null")
+    private String tempPassword;
+    @ApiModelProperty("Expiry time of the temporary password (epoch ms), or null")
+    private Long tempPasswordExpires;
     @ApiModelProperty("Prefer mobile data for provisioning")
     private boolean mobileEnrollment;
     @ApiModelProperty("Flag enabling Home button in kiosk mode")
@@ -493,6 +500,30 @@ public class Configuration implements CustomerData, Serializable {
 
     public void setMainActiveAppId(Integer mainActiveAppId) {
         this.mainActiveAppId = mainActiveAppId;
+    }
+
+    public String getTempPassword() {
+        return tempPassword;
+    }
+
+    public void setTempPassword(String tempPassword) {
+        this.tempPassword = tempPassword;
+    }
+
+    public Long getTempPasswordExpires() {
+        return tempPasswordExpires;
+    }
+
+    public void setTempPasswordExpires(Long tempPasswordExpires) {
+        this.tempPasswordExpires = tempPasswordExpires;
+    }
+
+    /**
+     * <p>Checks if the temporary password is set and not expired at the given moment.</p>
+     */
+    public boolean isTempPasswordActive(long now) {
+        return tempPassword != null && !tempPassword.isEmpty() &&
+                tempPasswordExpires != null && tempPasswordExpires > now;
     }
 
     public boolean isMobileEnrollment() {

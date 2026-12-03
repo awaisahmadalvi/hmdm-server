@@ -160,6 +160,44 @@
                                     </button>
                                 </div>
                             </div>
+
+                            <!-- Time-limited settings PIN: works alongside the permanent PIN until it expires.
+                                 Applied immediately (configurationService.setTempPassword), not with Save. -->
+                            <div class="design-field" ng-if="configuration.id">
+                                <label class="design-field-label" localized>config.temp.pin.field</label>
+                                <div class="config-temp-pin settings-input" ng-if="tempPinActive()">
+                                    <div class="config-temp-pin-active">
+                                        <span class="config-temp-pin-value">{{configuration.tempPassword}}</span>
+                                        <button type="button" class="btn btn-default btn-sm" ng-click="copyTempPin()">
+                                            <app-lucide-icon name="{{tempPinUi.copied ? 'check' : 'copy'}}" size="14"></app-lucide-icon>
+                                            <span>{{(tempPinUi.copied ? 'config.temp.pin.copied' : 'config.temp.pin.copy') | localize}}</span>
+                                        </button>
+                                        <button type="button" class="btn btn-default btn-sm config-temp-pin-revoke"
+                                                ng-click="revokeTempPin()" ng-disabled="tempPinUi.busy">
+                                            <app-lucide-icon name="x" size="14"></app-lucide-icon>
+                                            <span localized>config.temp.pin.revoke</span>
+                                        </button>
+                                    </div>
+                                    <div class="field-hint">
+                                        {{'config.temp.pin.expires' | localize}} {{configuration.tempPasswordExpires | date:'yyyy-MM-dd HH:mm'}}
+                                        ({{tempPinRemaining()}})
+                                    </div>
+                                </div>
+                                <div class="config-temp-pin settings-input" ng-if="!tempPinActive()">
+                                    <div class="config-temp-pin-form">
+                                        <input type="text" class="form-control logs-input config-temp-pin-input" autocomplete="off"
+                                               ng-model="tempPinUi.password" maxlength="100"
+                                               localized-placeholder="config.temp.pin.placeholder">
+                                        <select class="form-control modern-select config-temp-pin-duration"
+                                                ng-model="tempPinUi.duration"
+                                                ng-options="d.minutes as (d.key | localize) for d in tempPinDurations"></select>
+                                        <button type="button" class="btn btn-default btn-sm" ng-click="createTempPin()"
+                                                ng-disabled="tempPinUi.busy" localized>config.temp.pin.create</button>
+                                    </div>
+                                </div>
+                                <div class="field-hint config-temp-pin-error" ng-if="tempPinUi.error">{{tempPinUi.error}}</div>
+                                <div class="field-hint" localized>config.temp.pin.hint</div>
+                            </div>
                         </div>
 
                         <!-- CONNECTIVITY -->

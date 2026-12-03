@@ -408,6 +408,10 @@ public class SyncResource {
             data.setAppUpdateTo(configuration.getAppUpdateTo());
         }
         data.setDownloadUpdates(configuration.getDownloadUpdates().getTransmittedValue());
+        if (configuration.isTempPasswordActive(System.currentTimeMillis())) {
+            data.setTempPassword(CryptoUtil.getMD5String(configuration.getTempPassword()));
+            data.setTempPasswordExpires(configuration.getTempPasswordExpires());
+        }
         data.setPasswordMode(configuration.getPasswordMode());
         data.setOrientation(configuration.getOrientation());
         data.setDisplayStatus(configuration.isDisplayStatus() ? true : null);

@@ -21,6 +21,7 @@
 
 package com.hmdm.rest.resource;
 
+import java.security.SecureRandom;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -47,9 +48,11 @@ import com.hmdm.persistence.ApplicationDAO;
 import com.hmdm.persistence.ConfigurationDAO;
 import com.hmdm.persistence.ConfigurationReferenceExistsException;
 import com.hmdm.persistence.CustomerDAO;
+import com.hmdm.persistence.DeviceDAO;
 import com.hmdm.persistence.UserDAO;
 import com.hmdm.persistence.domain.Application;
 import com.hmdm.persistence.domain.Configuration;
+import com.hmdm.persistence.domain.ConfigurationDeviceCount;
 import com.hmdm.persistence.domain.ConfigurationFile;
 import com.hmdm.persistence.domain.Customer;
 import com.hmdm.persistence.domain.User;
@@ -74,11 +77,15 @@ public class ConfigurationResource {
     private static final String ENVIRONMENT_TESTING = "TESTING";
     private static final String ENVIRONMENT_PRODUCTION = "PRODUCTION";
 
+    private static final int TEMP_PASSWORD_MAX_MINUTES = 30 * 24 * 60;
+    private static final SecureRandom TEMP_PASSWORD_RANDOM = new SecureRandom();
+
     private ConfigurationDAO configurationDAO;
     private ApplicationDAO applicationDAO;
     private PushService pushService;
     private CustomerDAO customerDAO;
     private UserDAO userDAO;
+    private DeviceDAO deviceDAO;
     private String baseUrl;
 
     /**
@@ -95,12 +102,14 @@ public class ConfigurationResource {
             PushService pushService,
             CustomerDAO customerDAO,
             UserDAO userDAO,
+            DeviceDAO deviceDAO,
             @Named("base.url") String baseUrl) {
         this.configurationDAO = configurationDAO;
         this.applicationDAO = applicationDAO;
         this.pushService = pushService;
         this.customerDAO = customerDAO;
         this.userDAO = userDAO;
+        this.deviceDAO = deviceDAO;
         this.baseUrl = baseUrl;
     }
 
@@ -131,6 +140,34 @@ public class ConfigurationResource {
                 .map(configuration -> new LookupItem(configuration.getId(), configuration.getName()))
                 .collect(Collectors.toList());
         return Response.OK(items);
+    }
+
+    // =================================================================================================================
+    @ApiOperation(value = "Get device counts per configuration", notes = "Number of devices using each configuration, " +
+            "and how many of them are online (updated less than 2 hours ago), as a map of configuration ID to " +
+            "{total, online}. Only devices the current user may see; configurations without devices are left out. " +
+            "One aggregate query.")
+    @GET
+    @Path("/device-counts")
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response getDeviceCountsByConfiguration() {
+        if (!SecurityContext.get().hasPermission("configurations")) {
+            log.error("Unauthorized attempt to get device counts per configuration");
+            return Response.PERMISSION_DENIED();
+        }
+        try {
+            Map<Integer, Map<String, Long>> counts = new HashMap<>();
+            for (ConfigurationDeviceCount row : this.deviceDAO.getDeviceCountsByConfiguration()) {
+                Map<String, Long> value = new HashMap<>();
+                value.put("total", row.getTotal());
+                value.put("online", row.getOnline());
+                counts.put(row.getConfigurationId(), value);
+            }
+            return Response.OK(counts);
+        } catch (Exception e) {
+            log.error("Unexpected error when counting devices per configuration", e);
+            return Response.INTERNAL_ERROR();
+        }
     }
 
     // =================================================================================================================
@@ -214,6 +251,80 @@ public class ConfigurationResource {
             return Response.OK();
         } catch (Exception e) {
             log.error("Unexpected error when setting the main app of the configuration " + id, e);
+            return Response.INTERNAL_ERROR();
+        }
+    }
+
+    // =================================================================================================================
+    @ApiOperation(value = "Set temporary settings PIN", notes = "Sets a time-limited administrator PIN of a " +
+            "configuration: {\"password\": <PIN, or empty to generate 6 random digits>, \"durationMinutes\": <1.." +
+            TEMP_PASSWORD_MAX_MINUTES + ">}. Replaces any previous temporary PIN; the permanent password keeps " +
+            "working. Devices are notified. Returns {password, expires}.")
+    @PUT
+    @Path("/{id}/temp-password")
+    @Consumes(MediaType.APPLICATION_JSON)
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response setConfigurationTempPassword(@PathParam("id") Integer id, Map<String, Object> request) {
+        if (!SecurityContext.get().hasPermission("configurations") ||
+                !configurationDAO.hasConfigurationAccess(id)) {
+            log.error("Unauthorized attempt to set the temporary PIN of the configuration " + id +
+                    " by user " + SecurityContext.get().getCurrentUserName());
+            return Response.PERMISSION_DENIED();
+        }
+        Object passwordValue = request != null ? request.get("password") : null;
+        String password = passwordValue != null ? passwordValue.toString().trim() : "";
+        Object durationValue = request != null ? request.get("durationMinutes") : null;
+        int durationMinutes;
+        try {
+            durationMinutes = durationValue != null ? Integer.parseInt(durationValue.toString()) : 0;
+        } catch (NumberFormatException e) {
+            durationMinutes = 0;
+        }
+        if (durationMinutes < 1 || durationMinutes > TEMP_PASSWORD_MAX_MINUTES) {
+            return Response.ERROR("error.configuration.temp.pin.duration");
+        }
+        if (password.isEmpty()) {
+            password = String.format("%06d", TEMP_PASSWORD_RANDOM.nextInt(1000000));
+        } else if (password.length() > 100) {
+            return Response.ERROR("error.configuration.temp.pin.invalid");
+        }
+        long expires = System.currentTimeMillis() + durationMinutes * 60000L;
+        try {
+            this.configurationDAO.updateConfigurationTempPassword(id, password, expires);
+            this.pushService.notifyDevicesOnUpdate(id);
+            log.info("Configuration " + id + " temporary PIN set for " + durationMinutes + " min by user "
+                    + SecurityContext.get().getCurrentUserName());
+            Map<String, Object> result = new HashMap<>();
+            result.put("password", password);
+            result.put("expires", expires);
+            return Response.OK(result);
+        } catch (Exception e) {
+            log.error("Unexpected error when setting the temporary PIN of the configuration " + id, e);
+            return Response.INTERNAL_ERROR();
+        }
+    }
+
+    // =================================================================================================================
+    @ApiOperation(value = "Revoke temporary settings PIN", notes = "Removes the time-limited administrator PIN of a " +
+            "configuration before it expires. Devices are notified.")
+    @DELETE
+    @Path("/{id}/temp-password")
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response revokeConfigurationTempPassword(@PathParam("id") Integer id) {
+        if (!SecurityContext.get().hasPermission("configurations") ||
+                !configurationDAO.hasConfigurationAccess(id)) {
+            log.error("Unauthorized attempt to revoke the temporary PIN of the configuration " + id +
+                    " by user " + SecurityContext.get().getCurrentUserName());
+            return Response.PERMISSION_DENIED();
+        }
+        try {
+            this.configurationDAO.updateConfigurationTempPassword(id, null, null);
+            this.pushService.notifyDevicesOnUpdate(id);
+            log.info("Configuration " + id + " temporary PIN revoked by user "
+                    + SecurityContext.get().getCurrentUserName());
+            return Response.OK();
+        } catch (Exception e) {
+            log.error("Unexpected error when revoking the temporary PIN of the configuration " + id, e);
             return Response.INTERNAL_ERROR();
         }
     }

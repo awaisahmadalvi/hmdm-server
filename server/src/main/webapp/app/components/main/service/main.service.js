@@ -54,6 +54,11 @@ angular.module('headwind-kiosk')
             setEnvironment: {url: 'rest/private/configurations/:id/environment', method: 'PUT'},
             // Reporting-only main app (an application ID or null): same rules as the environment
             setMainActiveApp: {url: 'rest/private/configurations/:id/main-active-app', method: 'PUT'},
+            // Time-limited settings PIN: applied immediately (not with Save) and pushed to devices
+            setTempPassword: {url: 'rest/private/configurations/:id/temp-password', method: 'PUT'},
+            revokeTempPassword: {url: 'rest/private/configurations/:id/temp-password', method: 'DELETE'},
+            // Configurations page cards: {configurationId: {total, online}}, one aggregate query
+            getDeviceCounts: {url: 'rest/private/configurations/device-counts', method: 'GET'},
         });
     })
     // Presentation of the configuration environment marker, shared by the Configurations page,
@@ -71,6 +76,22 @@ angular.module('headwind-kiosk')
             },
             tooltip: function (environment) {
                 return KEYS[environment] ? localization.localize('config.env.' + KEYS[environment] + '.tooltip') : '';
+            }
+        };
+    })
+    // One-time hand-off from a configuration card's device count to the Devices page: the next
+    // Devices page load shows that configuration's devices (Configuration filter set, other
+    // filters cleared) - see DevicesTabController
+    .factory('devicesFilterHandoff', function () {
+        var configurationId = null;
+        return {
+            set: function (id) {
+                configurationId = id;
+            },
+            take: function () {
+                var id = configurationId;
+                configurationId = null;
+                return id;
             }
         };
     })

@@ -2,7 +2,8 @@
 angular.module('headwind-kiosk')
     .controller('ConfigurationsTabController', function ($scope, $rootScope, $state, $modal, confirmModal,
                                                          configurationService, authService, $window, localization,
-                                                         alertService, hintService, $timeout, configEnvironment) {
+                                                         alertService, hintService, $timeout, configEnvironment,
+                                                         $filter, devicesFilterHandoff) {
         $scope.isTypical = false;
 
         $scope.paging = {
@@ -56,6 +57,7 @@ angular.module('headwind-kiosk')
                 $rootScope.configurationsMessage = undefined;
             }
 
+            loadDeviceCounts(); // in parallel with the configuration list
             $scope.search(function () {
                 // Hints are shown after all configurations are loaded
                 $timeout(function () {
@@ -152,6 +154,11 @@ angular.module('headwind-kiosk')
             let localizedText = $scope.configurations.length > 1 ?
                 localization.localize('question.delete.configuration').replace('${configurationName}', configuration.name) :
                 localization.localize('configuration.remove.warning');
+            var deviceCount = $scope.deviceTotal(configuration);
+            if (deviceCount > 0) {
+                localizedText += ' ' + localization.localize(deviceCount === 1 ? 'config.devices.delete.one' : 'config.devices.delete.many')
+                    .replace('${n}', formatCount(deviceCount));
+            }
             confirmModal.getUserConfirmation(localizedText, function () {
                 configurationService.removeConfiguration({id: configuration.id}, function (response) {
                     if (response.status === 'OK') {
@@ -198,9 +205,71 @@ angular.module('headwind-kiosk')
         // The cards, count and pagination use the filtered list; $scope.configurations
         // stays the full search result
         $scope.filteredConfigurations = function () {
-            return ($scope.configurations || []).filter(function (c) {
+            var list = ($scope.configurations || []).filter(function (c) {
                 return matchesEnvFilter(c, $scope.envFilter.value);
             });
+            if ($scope.cardSort.value === 'devices' && $scope.deviceCounts) {
+                // Most devices first, then by name (the server's order) - a stable sort
+                list = list.map(function (c, index) { return {c: c, index: index}; })
+                    .sort(function (a, b) {
+                        return ($scope.deviceTotal(b.c) - $scope.deviceTotal(a.c)) || (a.index - b.index);
+                    })
+                    .map(function (x) { return x.c; });
+            }
+            return list;
+        };
+
+        // ---------- Devices per configuration (display only) ----------
+        // GET rest/private/configurations/device-counts: one aggregate query for all
+        // configurations, only the devices this user may see (same rules as the Devices
+        // list); "online" = the Devices page Online tile (updated < 2 hours ago).
+        $scope.deviceCounts = null; // null = loading: the pill shows a skeleton
+        $scope.cardSort = {value: 'name'};
+
+        var loadDeviceCounts = function () {
+            configurationService.getDeviceCounts(function (response) {
+                $scope.deviceCounts = response.status === 'OK' && response.data ? response.data : {};
+            }, function () {
+                $scope.deviceCounts = {};
+            });
+        };
+
+        $scope.deviceTotal = function (configuration) {
+            var counts = $scope.deviceCounts && $scope.deviceCounts[configuration.id];
+            return counts ? counts.total : 0;
+        };
+
+        $scope.deviceOnline = function (configuration) {
+            var counts = $scope.deviceCounts && $scope.deviceCounts[configuration.id];
+            return counts ? counts.online : 0;
+        };
+
+        var formatCount = function (n) {
+            return $filter('number')(n, 0);
+        };
+
+        $scope.deviceCountText = function (configuration) {
+            var total = $scope.deviceTotal(configuration);
+            if (total === 0) {
+                return localization.localize('config.devices.none');
+            }
+            return localization.localize(total === 1 ? 'config.devices.one' : 'config.devices.many')
+                .replace('${n}', formatCount(total));
+        };
+
+        $scope.deviceOnlineText = function (configuration) {
+            return localization.localize('config.devices.online').replace('${n}', formatCount($scope.deviceOnline(configuration)));
+        };
+
+        // Devices page with the existing Configuration filter set to this configuration
+        $scope.showConfigurationDevices = function (configuration) {
+            devicesFilterHandoff.set(configuration.id);
+            $state.go('main');
+        };
+
+        $scope.setCardSort = function (value) {
+            $scope.cardSort.value = value;
+            $scope.paging.currentPage = 1;
         };
 
         $scope.setEnvironment = function (configuration, environment) {
@@ -443,7 +512,7 @@ angular.module('headwind-kiosk')
     .controller('ConfigurationEditorController',
         function ($scope, configurationService, settingsService, $stateParams, $state, $rootScope, $window, $timeout,
                   $transitions, localization, confirmModal, alertService, $modal, appVersionComparisonService, settingsService,
-                  sectionScrollspy, configEnvironment) {
+                  sectionScrollspy, configEnvironment, $interval) {
 
             $scope.successMessage = null;
 
@@ -1588,6 +1657,96 @@ angular.module('headwind-kiosk')
                 if (typeof $scope.mainActiveAppPick.app === 'string') {
                     $scope.mainActiveAppPick.app = findMainActiveApp();
                 }
+            };
+
+            // Time-limited settings PIN. Created / revoked through its own endpoints (applied and pushed to
+            // devices immediately, independent of Save); devices accept it alongside the permanent PIN
+            // until configuration.tempPasswordExpires (epoch ms).
+            $scope.tempPinDurations = [
+                {minutes: 15, key: 'config.temp.pin.duration.15m'},
+                {minutes: 60, key: 'config.temp.pin.duration.1h'},
+                {minutes: 240, key: 'config.temp.pin.duration.4h'},
+                {minutes: 1440, key: 'config.temp.pin.duration.1d'},
+                {minutes: 4320, key: 'config.temp.pin.duration.3d'},
+                {minutes: 10080, key: 'config.temp.pin.duration.7d'}
+            ];
+            $scope.tempPinUi = {password: '', duration: 60, busy: false, error: null, copied: false, now: Date.now()};
+            // Re-render the remaining time (and drop an expired PIN from view) every 30 s
+            var tempPinTimer = $interval(function () {
+                $scope.tempPinUi.now = Date.now();
+            }, 30000);
+            $scope.$on('$destroy', function () {
+                $interval.cancel(tempPinTimer);
+            });
+
+            $scope.tempPinActive = function () {
+                return !!($scope.configuration && $scope.configuration.tempPassword &&
+                    $scope.configuration.tempPasswordExpires > $scope.tempPinUi.now);
+            };
+
+            $scope.tempPinRemaining = function () {
+                var minutes = Math.max(1, Math.ceil(($scope.configuration.tempPasswordExpires - $scope.tempPinUi.now) / 60000));
+                var days = Math.floor(minutes / 1440);
+                var hours = Math.floor((minutes % 1440) / 60);
+                var mins = minutes % 60;
+                var parts = [];
+                if (days) parts.push(days + localization.localize('config.temp.pin.unit.d'));
+                if (hours) parts.push(hours + localization.localize('config.temp.pin.unit.h'));
+                if (mins && !days) parts.push(mins + localization.localize('config.temp.pin.unit.m'));
+                return localization.localize('config.temp.pin.left').replace('${time}', parts.join(' '));
+            };
+
+            $scope.createTempPin = function () {
+                $scope.tempPinUi.busy = true;
+                $scope.tempPinUi.error = null;
+                configurationService.setTempPassword({id: $scope.configuration.id},
+                    {password: $scope.tempPinUi.password, durationMinutes: $scope.tempPinUi.duration},
+                    function (response) {
+                        $scope.tempPinUi.busy = false;
+                        if (response.status === 'OK') {
+                            $scope.configuration.tempPassword = response.data.password;
+                            $scope.configuration.tempPasswordExpires = response.data.expires;
+                            $scope.tempPinUi.password = '';
+                            $scope.tempPinUi.copied = false;
+                            $scope.tempPinUi.now = Date.now();
+                        } else {
+                            $scope.tempPinUi.error = localization.localize(response.message || 'error.internal.server');
+                        }
+                    }, function () {
+                        $scope.tempPinUi.busy = false;
+                        $scope.tempPinUi.error = localization.localize('error.request.failure');
+                    });
+            };
+
+            $scope.revokeTempPin = function () {
+                confirmModal.getUserConfirmation(localization.localize('config.temp.pin.revoke.confirm'), function () {
+                    $scope.tempPinUi.busy = true;
+                    $scope.tempPinUi.error = null;
+                    configurationService.revokeTempPassword({id: $scope.configuration.id}, function (response) {
+                        $scope.tempPinUi.busy = false;
+                        if (response.status === 'OK') {
+                            $scope.configuration.tempPassword = null;
+                            $scope.configuration.tempPasswordExpires = null;
+                        } else {
+                            $scope.tempPinUi.error = localization.localize(response.message || 'error.internal.server');
+                        }
+                    }, function () {
+                        $scope.tempPinUi.busy = false;
+                        $scope.tempPinUi.error = localization.localize('error.request.failure');
+                    });
+                });
+            };
+
+            $scope.copyTempPin = function () {
+                if (!navigator.clipboard) {
+                    return;
+                }
+                // Native Promise: update the scope inside $timeout so it renders
+                navigator.clipboard.writeText($scope.configuration.tempPassword).then(function () {
+                    $timeout(function () {
+                        $scope.tempPinUi.copied = true;
+                    });
+                });
             };
 
             $scope.close = function () {

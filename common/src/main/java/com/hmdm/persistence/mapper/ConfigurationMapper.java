@@ -154,6 +154,14 @@ public interface ConfigurationMapper {
                                           @Param("customerId") int customerId,
                                           @Param("applicationId") Integer applicationId);
 
+    // Time-limited settings PIN: likewise not part of updateConfiguration(); null/null revokes it
+    @Update({"UPDATE configurations SET tempPassword=#{password}, tempPasswordExpires=#{expires} " +
+            "WHERE id=#{id} AND customerId=#{customerId}"})
+    void updateConfigurationTempPassword(@Param("id") int id,
+                                         @Param("customerId") int customerId,
+                                         @Param("password") String password,
+                                         @Param("expires") Long expires);
+
     @Delete({"DELETE FROM configurations WHERE id=#{id}"})
     void removeConfigurationById(@Param("id") Integer id);
 

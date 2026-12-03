@@ -99,6 +99,10 @@ public interface DeviceMapper {
 
     Long countAllDevicesForSummary(DeviceSummaryRequest filter);
 
+    // Configurations page cards: devices per configuration, one aggregate query (see DeviceMapper.xml)
+    List<ConfigurationDeviceCount> getDeviceCountsByConfiguration(@Param("customerId") int customerId,
+                                                                  @Param("userId") int userId);
+
     // Devices page summary tiles: one aggregate query (see DeviceMapper.xml)
     DeviceStatusSummary getDeviceStatusSummary(@Param("customerId") int customerId,
                                                @Param("userId") int userId,

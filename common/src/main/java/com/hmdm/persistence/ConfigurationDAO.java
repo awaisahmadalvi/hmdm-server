@@ -116,6 +116,15 @@ public class ConfigurationDAO extends AbstractLinkedDAO<Configuration, Applicati
                 this.mapper.updateConfigurationMainActiveApp(configurationId, user.getCustomerId(), applicationId));
     }
 
+    /**
+     * <p>Sets (or, with nulls, revokes) the time-limited settings PIN of a configuration of the current user's
+     * customer. Touches no other column and doesn't notify devices.</p>
+     */
+    public void updateConfigurationTempPassword(int configurationId, String password, Long expires) {
+        SecurityContext.get().getCurrentUser().ifPresent(user ->
+                this.mapper.updateConfigurationTempPassword(configurationId, user.getCustomerId(), password, expires));
+    }
+
     public void insertConfiguration(Configuration config) {
         insertRecord(config, configuration -> {
             this.mapper.insertConfiguration(configuration);

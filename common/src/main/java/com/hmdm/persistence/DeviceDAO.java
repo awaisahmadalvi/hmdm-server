@@ -154,6 +154,17 @@ public class DeviceDAO extends AbstractDAO<Device> {
     }
 
     /**
+     * <p>Devices per configuration (total and online) for the Configurations page cards, for the devices the
+     * current user may see (same access rules as {@link #getAllDevices(DeviceSearchRequest)}). One aggregate
+     * query; configurations without devices are not listed.</p>
+     */
+    public List<ConfigurationDeviceCount> getDeviceCountsByConfiguration() {
+        return SecurityContext.get().getCurrentUser()
+                .map(user -> this.mapper.getDeviceCountsByConfiguration(user.getCustomerId(), user.getId()))
+                .orElse(new ArrayList<>());
+    }
+
+    /**
      * <p>Device counts by status for the Devices page summary tiles, for the devices the current user may
      * see (same access rules as {@link #getAllDevices(DeviceSearchRequest)}), optionally limited to a group
      * and/or configuration. One aggregate query; no device rows are loaded.</p>

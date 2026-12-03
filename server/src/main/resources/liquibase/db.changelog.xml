@@ -2661,4 +2661,16 @@
         </rollback>
     </changeSet>
 
+    <changeSet id="31.10.26-10:00" author="claude" context="common">
+        <comment>Columns,new: configurations#tempPassword, tempPasswordExpires (time-limited settings PIN; expiry in epoch ms)</comment>
+        <sql>
+            ALTER TABLE configurations ADD COLUMN tempPassword VARCHAR(100);
+            ALTER TABLE configurations ADD COLUMN tempPasswordExpires BIGINT;
+        </sql>
+        <rollback>
+            ALTER TABLE configurations DROP COLUMN tempPasswordExpires;
+            ALTER TABLE configurations DROP COLUMN tempPassword;
+        </rollback>
+    </changeSet>
+
 </databaseChangeLog>

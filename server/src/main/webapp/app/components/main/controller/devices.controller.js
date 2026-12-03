@@ -152,7 +152,7 @@ angular.module('headwind-kiosk')
     .controller('DevicesTabController', function ($scope, $rootScope, $state, $modal, $interval, $cookies, $window, $filter, $timeout, $http,
         confirmModal, deviceService, groupService, settingsService, hintService,
         authService, pluginService, configurationService, alertService,
-        spinnerService, localization, utils, configEnvironment) {
+        spinnerService, localization, utils, configEnvironment, devicesFilterHandoff) {
 
         var saveDeviceSearchParams = function () {
             var expireDate = new Date();
@@ -294,6 +294,20 @@ angular.module('headwind-kiosk')
             mdmMode: null,
             imeiChanged: false
         };
+
+        // Opened from a configuration card's device count (Configurations page): show exactly
+        // that configuration's devices - the existing Configuration filter set, the other
+        // filters cleared, first page. Applied before the page's first search runs.
+        var handoffConfigurationId = devicesFilterHandoff.take();
+        if (handoffConfigurationId) {
+            $scope.searchParams = $scope.searchParams || {};
+            $scope.searchParams.searchValue = '';
+            $scope.selection.groupId = -1;
+            $scope.selection.configurationId = handoffConfigurationId;
+            angular.extend($scope.additionalParams, angular.copy(ADDITIONAL_PARAM_DEFAULTS));
+            $scope.additionalParams.enabled = false;
+            $scope.paging.pageNum = 1;
+        }
 
         $scope.resetAdditionalParams = function () {
             angular.extend($scope.additionalParams, angular.copy(ADDITIONAL_PARAM_DEFAULTS));

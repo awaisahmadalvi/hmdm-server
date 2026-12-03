@@ -136,6 +136,14 @@ public class SyncResponse implements Serializable, SyncResponseInt {
     @ApiModelProperty("A password for administrator of MDM application used on device")
     private String password;
 
+    @ApiModelProperty("MD5 of a time-limited administrator password, accepted alongside password until tempPasswordExpires")
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private String tempPassword;
+
+    @ApiModelProperty("Expiry time of tempPassword (epoch ms); the device must reject tempPassword after it")
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private Long tempPasswordExpires;
+
     @ApiModelProperty("An IMEI of device")
     private String imei;
 
@@ -364,6 +372,22 @@ public class SyncResponse implements Serializable, SyncResponseInt {
 
     public void setPassword(String password) {
         this.password = password;
+    }
+
+    public String getTempPassword() {
+        return tempPassword;
+    }
+
+    public void setTempPassword(String tempPassword) {
+        this.tempPassword = tempPassword;
+    }
+
+    public Long getTempPasswordExpires() {
+        return tempPasswordExpires;
+    }
+
+    public void setTempPasswordExpires(Long tempPasswordExpires) {
+        this.tempPasswordExpires = tempPasswordExpires;
     }
 
     @Override

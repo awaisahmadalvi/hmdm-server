@@ -496,6 +496,33 @@
         FROM deviceChecks
     </select>
 
+    <!--
+        Configurations page cards (GET /rest/private/configurations/device-counts): devices per
+        configuration in one aggregate query. Same devices as the device list / summary tiles
+        (customer, allDevicesAvailable or group access, configuration must exist) and the same
+        "online" rule as the Online tile (updated less than 2 hours ago). Configurations without
+        devices have no row.
+    -->
+    <select id="getDeviceCountsByConfiguration" resultType="com.hmdm.persistence.domain.ConfigurationDeviceCount">
+        WITH visibleDevices AS (
+            SELECT DISTINCT devices.id AS deviceId
+            FROM devices
+            INNER JOIN users ON users.id = #{userId}
+            LEFT JOIN deviceGroups ON devices.id = deviceGroups.deviceId
+            LEFT JOIN groups ON deviceGroups.groupId = groups.id
+            LEFT JOIN userDeviceGroupsAccess access ON groups.id = access.groupId AND access.userId = users.id
+            WHERE devices.customerId = #{customerId}
+            AND (users.allDevicesAvailable = TRUE OR NOT access.id IS NULL)
+        )
+        SELECT d.configurationId AS configurationId,
+               COUNT(*) AS total,
+               COUNT(*) FILTER (WHERE (EXTRACT(EPOCH FROM NOW()) * 1000 - d.lastUpdate) &lt; (2 * 3600 * 1000)) AS online
+        FROM visibleDevices v
+        INNER JOIN devices d ON d.id = v.deviceId
+        INNER JOIN configurations cfg ON cfg.id = d.configurationId
+        GROUP BY d.configurationId
+    </select>
+
     <select id="countAllDevicesForSummary" parameterType="DeviceSummaryRequest" resultType="long">
         SELECT COUNT(DISTINCT devices.id) AS counter
         FROM devices
